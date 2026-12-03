@@ -2,7 +2,14 @@
 
 Tampere University · COMP.SGN.120 Audio Signal Processing
 
-The project will classify short recordings from two vehicle classes. The main experiment is to understand which audio features distinguish the classes.
+We chose **Option 1 (default)** for the course project. We will collect short recordings from two vehicle classes and investigate which audio features help a binary classifier distinguish between them.
+
+## Developers
+
+| Member | Name | Student ID |
+| --- | --- | --- |
+| Member 1 | Irfan Khan | 153218338 |
+| Member 2 | TBD | — |
 
 ## Repository layout
 

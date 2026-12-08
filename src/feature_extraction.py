@@ -33,37 +33,17 @@ def extract_features(audio, sr):
         [zcr_mean, zcr_std],
         [centroid_mean, centroid_std]])
 
+def features_for_file(file):
+    audio, sr = librosa.load(file, sr=22050, mono=True)
+    peak = np.max(np.abs(audio), initial=0.0)
+    if not np.isfinite(peak) or peak == 0:
+        raise ValueError(f"{file}: expected non-silent, finite audio")
+    return extract_features(audio / peak, sr)
+
+
 def extract_dataset(car_dir, tram_dir):
-    """
-    Uses extract_features to get the described features from direction.
-    """
-    car_files = glob(f"{car_dir}/*.wav")
-    tram_files = glob(f"{tram_dir}/*.wav")
-
-    files = car_files + tram_files
-
-    features = []
-    labels = (
-        [0] * len(car_files) +
-        [1] * len(tram_files)
-        )
-    
-    for file in files:
-        audio, sr = librosa.load(file)
-
-        # Normalization
-        audio = audio / np.max(np.abs(audio))
-
-        features.append(extract_features(audio, sr))
-
-    return np.array(features), np.array(labels)
-
-
-
-
-
-
-
-
-
-
+    """Extract features from two folders (car = 0, tram = 1)."""
+    cars = sorted(glob(f"{car_dir}/*.wav"))
+    trams = sorted(glob(f"{tram_dir}/*.wav"))
+    features = [features_for_file(path) for path in cars + trams]
+    return np.array(features), np.array([0] * len(cars) + [1] * len(trams))

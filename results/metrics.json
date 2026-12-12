@@ -1,0 +1,68 @@
+{
+  "counts": {
+    "train": {
+      "car": 36,
+      "tram": 37
+    },
+    "validation": {
+      "car": 20,
+      "tram": 9
+    },
+    "test": {
+      "car": 13,
+      "tram": 20
+    }
+  },
+  "test_errors": [
+    {
+      "file": "657157.wav",
+      "actual": "car",
+      "predicted": "tram"
+    }
+  ],
+  "validation_balanced_accuracy": {
+    "RMS": 0.8388888888888889,
+    "ZCR": 0.6444444444444444,
+    "Spectral centroid": 0.6944444444444444,
+    "MFCC": 0.95,
+    "All four": 0.925
+  },
+  "selected": "MFCC",
+  "test": {
+    "car": {
+      "precision": 1.0,
+      "recall": 0.9230769230769231,
+      "f1-score": 0.96,
+      "support": 13.0
+    },
+    "tram": {
+      "precision": 0.9523809523809523,
+      "recall": 1.0,
+      "f1-score": 0.975609756097561,
+      "support": 20.0
+    },
+    "accuracy": 0.9696969696969697,
+    "macro avg": {
+      "precision": 0.9761904761904762,
+      "recall": 0.9615384615384616,
+      "f1-score": 0.9678048780487805,
+      "support": 33.0
+    },
+    "weighted avg": {
+      "precision": 0.9711399711399712,
+      "recall": 0.9696969696969697,
+      "f1-score": 0.9694604582409461,
+      "support": 33.0
+    }
+  },
+  "test_confusion_matrix_car_then_tram": [
+    [
+      12,
+      1
+    ],
+    [
+      0,
+      20
+    ]
+  ]
+}

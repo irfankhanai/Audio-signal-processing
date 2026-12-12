@@ -19,7 +19,7 @@ def read_recordings(manifest=MANIFEST):
     with manifest.open(newline="", encoding="utf-8-sig") as file:
         reader = csv.DictReader(file)
         fields = {"freesound_id", "uploader", "license", "class_label", "relative_path", "split"}
-        if set(reader.fieldnames or []) != fields:
+        if not fields <= set(reader.fieldnames or []):
             raise ValueError(f"{manifest}: expected columns {sorted(fields)}")
         for row in reader:
             location = f"{manifest.name}, line {reader.line_num}"

@@ -11,28 +11,51 @@ We chose **Option 1 (default)** for the course project. We will collect short re
 | Member 1 | Irfan Khan | 153218338 |
 | Member 2 | Antti Metsämäki | 151066728 |
 
-## Repository layout
+## Run the project
 
-| Path | Purpose |
-| --- | --- |
-| `data/recordings.csv` | One row per clip, including its Freesound ID, uploader, license, class, local path relative to `data/`, and dataset split. |
-| `data/audio/` | Local recordings. Create this folder when collecting audio. |
-| `data/processed/` | Local WAV conversions, normalized audio, and extracted features. |
-| `src/` | Python source for the recording-to-results pipeline. |
-| `report/` | Report, figures, and evaluation results selected for submission. |
+Use Python 3.12 and run these commands from the repository root.
 
-## Five milestones
+```sh
+python -m pip install -r requirements.txt
+python project_khan_metsamaki.py sample/car_657153.wav
+python project_khan_metsamaki.py --download
+```
 
-1. **Define the experiment (done).** Compare car and tram recordings. Ask which features describe a difference that we can hear or see. Keep one row per clip and keep each Freesound uploader in a single split.
-2. **Prepare the recordings (in progress).** Collect 20–30 speech-free clips per class from outside passing or idling vehicles. Note the phone and microphone. Upload your recordings to Freesound and list their IDs and usernames. Use the shared course dataset for additional uploaders. Prepare a 5–6 second WAV per row, fill in the license and split, then run the check below. The manifest currently has only its header.
-3. **Explain four features.** Use representative training clips to compare RMS (level relative to the clip peak), zero-crossing rate (sign changes), spectral centroid (brightness), and MFCCs (spectral envelope). The extractor already summarizes each across frames with a mean and standard deviation. Plot examples and explain overlap between classes before choosing features.
-4. **Evaluate one classifier.** The existing SVM is a starting point. Use training and validation uploaders to choose features, then evaluate once on held-out uploaders. Report accuracy and per-class precision and recall with a confusion matrix. Explain a representative error.
-5. **Write and package.** Submit the Python script and PDF as `project_family_names` with the appropriate extensions and surnames, plus one test signal. Explain collection, feature choices, split, model, results, limitations, and each member's contribution.
+The sample command uses the saved model and prints a prediction with the contribution of every input feature to the tram log-odds. The download command restores the evaluation dataset as WAVs under `data/audio/` and regenerates `results/`. If the WAVs already exist, run the script with no arguments to repeat the evaluation. The original SVM experiment is in `src/evalute_model.py`.
 
-## Check the dataset
+## Data and method
 
-Install the dependencies with `python -m pip install -r requirements.txt`. From the repository root, run `python src/recordings.py`. It checks the manifest, verifies WAV durations, detects repeated file paths and Freesound IDs, and prints car/tram counts by split. Listen to clips to confirm the vehicle label and absence of speech. At least three uploaders are needed for disjoint training, validation and test sets.
+`data/recordings.csv` lists the Freesound ID, uploader, license, class, split and preview URL for 135 recordings from the shared Moodle course dataset. We used up to ten eligible clips from each selected uploader's car and tram packs, ordered by Freesound ID among the eligible clips visible on the pack page. Each decoded high-quality MP3 preview lasts 5–6 seconds. The WAV conversion preserves the decoded audio for local processing. The dataset uses CC0 recordings from other course contributors. Team-owned recordings, recording-device details, and a clip-by-clip speech audit are still unverified.
 
-## Report requirements
+| Split | Uploaders | Cars | Trams |
+| --- | ---: | ---: | ---: |
+| Training | 4 | 36 | 37 |
+| Validation | 2 | 20 | 9 |
+| Test | 2 | 13 | 20 |
 
-Moodle gives 5 points for implementation and evaluation and 5 for the report. Use exactly four pages, with the title and authors in the first-page header. Use justified Arial 11 body text, bold Arial 12 section headings and 2.5 cm margins. Include a results table and discuss each original figure with a caption, labeled axes and readable ticks. The deadline is **15 December 2026 at 23:59**. [Course Moodle](https://moodle.tuni.fi/course/view.php?id=63179)
+The script converts audio to mono at 22,050 Hz and peak-normalizes each clip. It summarizes RMS, zero-crossing rate, spectral centroid and 13 MFCCs with a mean and standard deviation across frames. Standardization and logistic regression are fitted on training data. We compare the four families individually and together using validation balanced accuracy, then score the selected model on the held-out uploaders.
+
+## Results
+
+| Validation input | Balanced accuracy |
+| --- | ---: |
+| RMS | 83.9% |
+| Zero-crossing rate | 64.4% |
+| Spectral centroid | 69.4% |
+| MFCC | **95.0%** |
+| All four | 92.5% |
+
+[Training feature figure](results/training_features.png) shows that cars tend to have higher zero-crossing rates and spectral centroids, while trams tend to have higher RMS relative to their own peak. The class distributions overlap. MFCC profiles differ visibly around coefficient 2, and the MFCC family scored highest on validation. The coefficients summarize the spectral envelope. Their individual model contributions can be inspected with the sample command.
+
+The selected model correctly classified 32 of 33 test clips (**97.0% accuracy**). The one error was [Freesound clip 657157](https://freesound.org/s/657157/), a car predicted as a tram. The test set contains only two uploaders, so the score describes this particular split.
+
+| Test class | Precision | Recall |
+| --- | ---: | ---: |
+| Car | 100.0% | 92.3% |
+| Tram | 95.2% | 100.0% |
+
+See [metrics.json](results/metrics.json) for the confusion matrix and full metrics and [model.json](results/model.json) for the scaler and model coefficients.
+
+## Submission files
+
+Use `project_khan_metsamaki.py` with `src/feature_extraction.py`, `src/recordings.py`, `requirements.txt`, `results/model.json` and the single test signal `sample/car_657153.wav`. The test signal is a WAV converted from the CC0 preview of [Freesound clip 657153 by vhaavisto](https://freesound.org/s/657153/). The four-page report is prepared separately.

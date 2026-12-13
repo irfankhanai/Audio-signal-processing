@@ -54,6 +54,13 @@ The selected model correctly classified 32 of 33 test clips (**97.0% accuracy**)
 | Car | 100.0% | 92.3% |
 | Tram | 95.2% | 100.0% |
 
+### Held-out test confusion matrix
+
+| Actual class | Predicted car | Predicted tram |
+| --- | ---: | ---: |
+| Car | 12 | 1 |
+| Tram | 0 | 20 |
+
 See [metrics.json](results/metrics.json) for the confusion matrix and full metrics and [model.json](results/model.json) for the scaler and model coefficients.
 
 ## Submission files

@@ -6,10 +6,8 @@ We chose **Option 1 (default)** for the course project. We will collect short re
 
 ## Developers
 
-| Member | Name | Student ID |
-| --- | --- | --- |
-| Member 1 | Irfan Khan | 153218338 |
-| Member 2 | Antti Metsämäki | 151066728 |
+- Irfan Khan
+- Antti Metsämäki
 
 ## Run the project
 
